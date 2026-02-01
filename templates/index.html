@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="bg-white border-b p-4 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+    <h1 class="text-2xl font-black text-blue-600 tracking-tighter italic uppercase">SeatCycle</h1>
+    <div class="flex gap-6 items-center">
+    </div>
+</nav>
+
+<header class="bg-blue-600 p-10 text-white">
+    <div class="max-w-5xl mx-auto">
+        <h2 class="text-2xl font-bold mb-4">Search Results: {{ origin }} to {{ destination }}</h2>
+        <p class="mb-2 text-blue-100 text-sm">Travel Dates: {{ dep_date }} — {{ ret_date }}</p>
+        
+        <form action="/" method="POST" class="bg-white rounded-lg p-2 shadow-lg flex flex-wrap gap-2">
+            <input type="text" name="origin_input" value="{{ origin }}" 
+                   class="flex-[2] min-w-[150px] p-3 text-slate-800 border rounded" placeholder="From">
+            
+            <input type="text" name="destination_input" value="{{ destination }}" 
+                   class="flex-[2] min-w-[150px] p-3 text-slate-800 border rounded" placeholder="To">
+            
+            <input type="date" name="dep_date_input" value="{{ dep_date }}" 
+                   class="flex-1 min-w-[130px] p-3 text-slate-800 border rounded">
+            
+            <input type="date" name="ret_date_input" value="{{ ret_date }}" 
+                   class="flex-1 min-w-[130px] p-3 text-slate-800 border rounded">
+            
+            <button type="submit" class="bg-blue-600 px-8 rounded font-bold hover:bg-blue-700 transition">
+                Search
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto py-8 px-4">
+    {% if results %}
+    <div id="ai-suggestion-container" class="mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6 shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+            <span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">AI Insight</span>
+            <h3 class="font-bold text-blue-900 text-sm italic">SeatCycle Gemini Analyst</h3>
+        </div>
+        {% if ai_recommendation %}
+        <p class="text-slate-800 text-sm font-medium leading-relaxed">{{ ai_recommendation }}</p>
+        {% else %}
+        <p class="text-slate-500 text-sm italic">Unable to generate AI analysis at this time.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% for flight in results %}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm mb-6 overflow-hidden">
+        <div class="p-6 flex justify-between items-center">
+            <div class="flex items-center gap-6">
+                <div class="font-black text-slate-300 text-xl italic uppercase">{{ flight.airline_code }}</div>
+                <div>
+                    <p class="font-bold text-lg">{{ flight.departure_time }} — {{ flight.arrival_time }}</p>
+                    <p class="text-slate-500 text-sm">{{ flight.duration }} • Non-stop</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-3xl font-black">${{ flight.price }}</p>
+                <a href="/flight/{{ loop.index }}?price={{ flight.price }}" 
+                class="text-blue-600 font-bold text-sm hover:underline mt-1 inline-block">
+                Select →
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 border-t border-blue-100 p-4">
+            <button onclick="toggleDropdown('refill-{{ loop.index }}')" class="flex items-center justify-between w-full group">
+                <i id="arrow-{{ loop.index }}" class="fa-solid fa-chevron-down text-blue-400 transition-transform"></i>
+            </button>
+            
+            <div id="refill-{{ loop.index }}" class="hidden mt-4 space-y-2 animate-fade-in">
+                {% for refill in flight.refill_options %}
+                <div onclick="window.location.href='/flight/{{ refill.id }}?price={{ refill.price }}'" 
+     class="bg-white p-4 rounded-lg ... cursor-pointer">
+                    <div>
+                        <p class="font-bold">{{ refill.route }}</p>
+                        <p class="text-xs text-slate-500 italic">{{ refill.timing }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-black text-green-600">${{ refill.price }}</p>
+                        <p class="text-[10px] font-bold text-blue-500 uppercase">+ ${{ refill.credit }} CREDIT</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</main>
+
+<script>
+    // Your existing toggle function
+    function toggleDropdown(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden');
+        const arrow = document.getElementById('arrow-' + id.split('-')[1]);
+        if (arrow) arrow.classList.toggle('rotate-180');
+    }
+
+</script>
+{% endblock %}
